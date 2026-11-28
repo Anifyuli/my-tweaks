@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# Sync PowerProfiles (tuned-ppd) profile -> scx_loader scheduler mode.
+# Source: org.freedesktop.UPower.PowerProfiles ActiveProfile
+# Sink:   org.scx.Loader SwitchScheduler via scxctl (no loader restart).
+set -uo pipefail
+
+PPD_BUS=org.freedesktop.UPower.PowerProfiles
+PPD_PATH=/org/freedesktop/UPower/PowerProfiles
+PPD_IFACE=org.freedesktop.UPower.PowerProfiles
+LOADER_BUS=org.scx.Loader
+LOADER_PATH=/org/scx/Loader
+LOADER_IFACE=org.scx.Loader
+
+log() { printf '%s [%s] %s\n' "$(date '+%F %T')" "$1" "$2" >&2; }
+
+prop() { # <bus> <path> <interface> <property>
+  busctl get-property "$1" "$2" "$3" "$4" 2>/dev/null | awk '{print $2}' | tr -d '"'
+}
+
+# PPD profile -> scxctl --mode name (lowercase only; clap rejects CamelCase)
+mode_for_profile() {
+  case "$1" in
+    power-saver) echo powersave ;;
+    balanced)    echo auto ;;
+    performance) echo lowlatency ;;
+    *)           return 1 ;;
+  esac
+}
+
+scheduler_name() {
+  local sched
+  sched=$(prop "$LOADER_BUS" "$LOADER_PATH" "$LOADER_IFACE" DefaultScheduler)
+  [[ -n "$sched" && "$sched" != "unknown" ]] || \
+    sched=$(prop "$LOADER_BUS" "$LOADER_PATH" "$LOADER_IFACE" CurrentScheduler)
+  printf '%s' "$sched"
+}
+
+apply_profile() {
+  local -A mode_id=( [auto]=0 [gaming]=1 [powersave]=2 [lowlatency]=3 [server]=4 )
+  local profile mode sched current
+  profile=$(prop "$PPD_BUS" "$PPD_PATH" "$PPD_IFACE" ActiveProfile)
+  if [[ -z "$profile" ]]; then
+    log WARN "cannot read ActiveProfile, retry later"
+    return 0
+  fi
+  if ! mode=$(mode_for_profile "$profile"); then
+    log INFO "profile '$profile' has no scheduler mode, keeping current"
+    return 0
+  fi
+  sched=$(scheduler_name)
+  if [[ -z "$sched" || "$sched" == "unknown" ]]; then
+    log WARN "no scx_loader scheduler on bus, retry later"
+    return 0
+  fi
+  current=$(prop "$LOADER_BUS" "$LOADER_PATH" "$LOADER_IFACE" SchedulerMode)
+  if [[ "$current" == "${mode_id[$mode]}" ]]; then
+    return 0
+  fi
+  log INFO "profile '$profile' -> mode $mode on $sched"
+  scxctl switch --sched "$sched" --mode "$mode" >/dev/null 2>&1 || \
+    log WARN "scxctl switch --sched $sched --mode $mode failed"
+}
+
+# scx_loader may still be starting at boot; keep retrying the initial sync.
+for _ in {1..30}; do
+  apply_profile
+  [[ -n "$(scheduler_name)" ]] && break
+  sleep 1
+done
+
+dbus-monitor --system \
+  "type='signal',interface='org.freedesktop.DBus.Properties',member='PropertiesChanged',path='$PPD_PATH'" \
+  | while IFS= read -r line; do
+      [[ "$line" == *ActiveProfile* ]] || continue
+      apply_profile
+    done

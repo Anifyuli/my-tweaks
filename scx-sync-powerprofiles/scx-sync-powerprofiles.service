@@ -1,0 +1,17 @@
+[Unit]
+Description=Synchronize PowerProfiles profile with scx_loader scheduler mode
+After=dbus.service tuned-ppd.service scx_loader.service
+Wants=tuned-ppd.service scx_loader.service
+Requires=dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/scx-sync-powerprofiles-monitor
+Environment="PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+Restart=always
+RestartSec=2
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
