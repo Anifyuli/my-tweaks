@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+# Non-KDE (GTK/Niri): xwayland-satellite misplaces long GTK menus on 768p screens.
+# Native Wayland with the GTK3 VCL plugin keeps menus scrollable to the bottom.
+export SAL_USE_VCLPLUGIN=gtk3
+export GDK_BACKEND=wayland
+exec /usr/bin/libreoffice "$@"

@@ -1,0 +1,5 @@
+#!/usr/bin/env sh
+export QT_QPA_PLATFORM=xcb
+export WAYLAND_DISPLAY=invalid
+exec /usr/bin/libreoffice "$@"
+
