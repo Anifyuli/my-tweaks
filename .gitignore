@@ -1,0 +1,11 @@
+# Local RPM build artifacts
+*.rpm
+*.src.rpm
+/rpms/
+/build/
+
+# Editor/OS noise
+*.swp
+.DS_Store
+__pycache__/
+*.pyc
