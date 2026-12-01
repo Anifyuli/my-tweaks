@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
-# Non-KDE (GTK/Niri): force GTK3 onto X11/XWayland. Native Wayland GTK menus
-# get clipped at the bottom on smaller screens; through XWayland LibreOffice
-# draws the menus itself and they stay scrollable to the bottom.
+# Non-KDE (GTK/Niri): force GTK3 onto X11/XWayland and pin the Adwaita theme.
+# The adw-gtk3/dank overrides make GTK menus taller than the 768p screen, so
+# their bottoms get clipped; plain Adwaita menus fit and stay scrollable.
 export SAL_USE_VCLPLUGIN=gtk3
 export GDK_BACKEND=x11
 export WAYLAND_DISPLAY=
+export GTK_THEME=Adwaita
 exec /usr/bin/libreoffice "$@"

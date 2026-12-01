@@ -49,8 +49,9 @@ for the full command sequence.
 
 - `scx-sync-powerprofiles/` — spec, monitor script, systemd unit, MIT license.
 - `libreoffice/` — both LibreOffice variants, wrappers, and Start Center override.
-  `libreoffice-patch-gtk` runs GTK3 through XWayland (`GDK_BACKEND=x11`) because
-  native Wayland GTK menus get clipped at the bottom on smaller screens.
+  `libreoffice-patch-gtk` runs GTK3 through XWayland (`GDK_BACKEND=x11`) with
+  `GTK_THEME=Adwaita`: the adw-gtk3/dank overrides make GTK menus taller than
+  small screens, so plain Adwaita keeps them from clipping at the bottom.
 
 ## Build SRPMs locally
 
