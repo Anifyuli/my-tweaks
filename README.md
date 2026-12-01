@@ -10,7 +10,7 @@ Copr project: <https://copr.fedorainfracloud.org/coprs/anifyuliansyah/my-tweaks/
 | --- | --- |
 | `scx-sync-powerprofiles` | Keeps the sched_ext scheduler in sync with the desktop PowerProfiles active profile via D-Bus. |
 | `libreoffice-patch` | KDE Plasma LibreOffice tweaks: X11/xcb wrapper and visible Start Center. |
-| `libreoffice-patch-gtk` | Non-KDE/GTK/Niri LibreOffice tweaks: native Wayland GTK3 wrapper and visible Start Center. |
+| `libreoffice-patch-gtk` | Non-KDE/GTK/Niri LibreOffice tweaks: GTK3-over-XWayland wrapper and visible Start Center. |
 
 Install exactly one LibreOffice variant. They own the same `/usr/local` files,
 provide `libreoffice-tweak`, and conflict with each other.
@@ -49,6 +49,8 @@ for the full command sequence.
 
 - `scx-sync-powerprofiles/` — spec, monitor script, systemd unit, MIT license.
 - `libreoffice/` — both LibreOffice variants, wrappers, and Start Center override.
+  `libreoffice-patch-gtk` runs GTK3 through XWayland (`GDK_BACKEND=x11`) because
+  native Wayland GTK menus get clipped at the bottom on smaller screens.
 
 ## Build SRPMs locally
 
