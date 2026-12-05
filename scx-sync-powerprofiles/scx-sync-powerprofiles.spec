@@ -3,10 +3,10 @@
 
 Name:           scx-sync-powerprofiles
 Version:        1.0.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Sync PowerProfiles active profile to scx_loader scheduler mode
 License:        MIT
-URL:            https://github.com/anifyuli/scx-sync-powerprofiles
+URL:            https://github.com/Anifyuli/my-tweaks
 Source0:        scx-sync-powerprofiles-monitor
 Source1:        scx-sync-powerprofiles.service
 Source2:        LICENSE
@@ -15,6 +15,8 @@ BuildRequires:  systemd-rpm-macros
 Requires:       bash
 Requires:       systemd
 Requires:       dbus-tools
+# scx-tools ships scxctl and the scx_loader D-Bus service (org.scx.Loader)
+# that this helper talks to, and pulls in scx-scheds for the schedulers.
 Requires:       scx-tools
 Requires:       tuned-ppd
 
@@ -52,5 +54,9 @@ install -m 0644 %{SOURCE2} %{buildroot}%{_licensedir}/%{name}/LICENSE
 %{_unitdir}/scx-sync-powerprofiles.service
 
 %changelog
+* Sat Dec 05 2026 Anifyuli <anifyuli007@outlook.co.id> - 1.0.0-2
+- Point URL at the actual source repository
+- Document that scx-tools provides scxctl and the scx_loader D-Bus service
+
 * Mon Nov 09 2026 anifyuli <anifyuli007@outlook.co.id> - 1.0.0-1
 - Initial package

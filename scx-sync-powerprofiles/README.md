@@ -14,8 +14,10 @@ Ships `/usr/bin/scx-sync-powerprofiles-monitor` and
 
 ## Prerequisites
 
-`scx-tools` and `scx-scheds` come from the `bieszczaders/kernel-cachyos-addons`
-Copr. `tuned-ppd` supplies the PowerProfiles D-Bus property.
+`scx-tools` (provides `scxctl` and the `scx_loader` D-Bus service) and
+`scx-scheds` (provides the schedulers) come from the
+`bieszczaders/kernel-cachyos-addons` Copr. `tuned-ppd` supplies the
+PowerProfiles D-Bus property.
 
 ## Build
 
